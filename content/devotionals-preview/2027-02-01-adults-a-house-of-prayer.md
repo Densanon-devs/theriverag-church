@@ -25,4 +25,4 @@ source: "February.docx"
 <h3 class="devo-label devo-label--prayer">Prayer</h3>
 <p class="devo-prayer">Lord Jesus, cleanse my heart of anything that has taken the place of true worship. Holy Spirit, make my life a house of prayer. Remove distractions, renew my hunger for Your presence, and help me live in a way that welcomes Your work in me. Amen.</p>
 <h3 class="devo-label devo-label--questions">Questions for Reflection</h3>
-<ul class="devo-questions"><li>1. What has been crowding out prayer and worship in my life?</li><li>2. Is there anything Jesus may be asking me to surrender so He can restore deeper intimacy with Him?</li><li>3. How can I make my heart and home a place where the presence of God is welcomed?</li></ul>
+<ul class="devo-questions"><li>What has been crowding out prayer and worship in my life?</li><li>Is there anything Jesus may be asking me to surrender so He can restore deeper intimacy with Him?</li><li>How can I make my heart and home a place where the presence of God is welcomed?</li></ul>

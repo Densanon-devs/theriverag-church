@@ -28,4 +28,4 @@ source: "February.docx"
 <h3 class="devo-label devo-label--prayer">Prayer</h3>
 <p class="devo-prayer">Lord Jesus, thank You for the cross. Thank You for giving Your life so I could be forgiven and brought near to the Father. Holy Spirit, help me live in the freedom Christ purchased for me. Remove shame, renew gratitude, and keep my heart near the cross. Amen.</p>
 <h3 class="devo-label devo-label--questions">Questions for Reflection</h3>
-<ul class="devo-questions"><li>1.What guilt or shame do I need to bring to the cross today?</li><li>2. How does the sacrifice of Jesus change the way I approach the Father?</li></ul>
+<ul class="devo-questions"><li>1.What guilt or shame do I need to bring to the cross today?</li><li>How does the sacrifice of Jesus change the way I approach the Father?</li></ul>

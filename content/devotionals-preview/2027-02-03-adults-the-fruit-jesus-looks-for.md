@@ -23,4 +23,4 @@ source: "February.docx"
 <h3 class="devo-label devo-label--prayer">Prayer</h3>
 <p class="devo-prayer">Father, I do not want to have only the appearance of faith. I want my life to bear fruit that honors You. Holy Spirit, search my heart, remove what is empty, and produce the character of Jesus in me. Help me abide in Christ and live a life that is fruitful for Your glory. Amen.</p>
 <h3 class="devo-label devo-label--questions">Questions for Reflection</h3>
-<ul class="devo-questions"><li>1. What fruit is the Holy Spirit trying to produce in me right now?</li><li>2. What step of obedience would move me from appearance to surrender?</li></ul>
+<ul class="devo-questions"><li>What fruit is the Holy Spirit trying to produce in me right now?</li><li>What step of obedience would move me from appearance to surrender?</li></ul>

@@ -26,4 +26,4 @@ source: "February.docx"
 <h3 class="devo-label devo-label--apply">Practical Application</h3>
 <p>Ask the Holy Spirit to show you where your love has become distracted, divided, or cold. Then choose one practical way to love God today and one practical way to love another person with the love of Jesus.</p>
 <h3 class="devo-label devo-label--questions">Questions for Reflection</h3>
-<ul class="devo-questions"><li>1. What is currently competing for first place in my heart?</li><li>2. Who is God asking me to love more intentionally?</li></ul>
+<ul class="devo-questions"><li>What is currently competing for first place in my heart?</li><li>Who is God asking me to love more intentionally?</li></ul>

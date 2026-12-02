@@ -25,4 +25,4 @@ source: "February.docx"
 <h3 class="devo-label devo-label--prayer">Prayer</h3>
 <p class="devo-prayer">Father, I surrender my will to You. Jesus, thank You for showing me what obedience looks like in the hardest moments. Holy Spirit, strengthen me where surrender is difficult. Help me trust the Father even when the path is costly. Amen.</p>
 <h3 class="devo-label devo-label--questions">Questions for Reflection</h3>
-<ul class="devo-questions"><li>1. What area of my life is hardest to surrender right now?</li></ul>
+<ul class="devo-questions"><li>What area of my life is hardest to surrender right now?</li></ul>

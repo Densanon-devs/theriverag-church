@@ -156,10 +156,10 @@
 }
 .devo-nav__prev:hover, .devo-nav__next:hover { text-decoration: underline; }
 .devo-nav__next { text-align: right; }
-.devo-nav__all {
+.devo-nav a.devo-nav__all {
   justify-self: center;
   background: var(--color-text);
-  color: var(--color-bg);
+  color: var(--color-text-light);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 0.8rem;
@@ -168,7 +168,7 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.devo-nav__all:hover { background: var(--color-accent-deep); }
+.devo-nav a.devo-nav__all:hover { background: var(--color-accent-deep); color: var(--color-text-light); text-decoration: none; }
 @media (max-width: 560px) {
   .devo-nav { grid-template-columns: 1fr 1fr; }
   .devo-nav__all { grid-column: 1 / -1; grid-row: 1; }
