@@ -1,0 +1,4 @@
+# Daily devotionals launch switch.
+# listed: false  -> /devotionals/ works by its address only (not in sitemap, noindex)
+# listed: true   -> in the sitemap and open to search engines
+listed: false

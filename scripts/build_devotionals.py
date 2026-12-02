@@ -96,6 +96,17 @@ def _sealed_entries(src: Path, as_of: date) -> list[dict] | None:
     return out
 
 
+def _listed(bp) -> bool:
+    """content/devotionals-launch.yml `listed: true` puts /devotionals/ in the
+    sitemap and lets search engines index it. Until then it is reachable only
+    by its address (Jordan, 2026-12-02: don't link it anywhere yet)."""
+    f = bp.ROOT / "content" / "devotionals-launch.yml"
+    try:
+        return bool((yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("listed"))
+    except Exception:
+        return False
+
+
 def _human(d: date) -> str:
     return f"{_DAYS[d.weekday()]}, {d:%B} {d.day}, {d.year}"
 
@@ -136,8 +147,10 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
     entries = [e for e in entries if e["date"] <= as_of]
     entries.sort(key=lambda e: (e["date"], e["track"]), reverse=True)
 
+    hidden = preview or not _listed(bp)
+
     def bake(raw: str) -> str:
-        if preview:
+        if hidden:
             raw = raw.replace('<meta name="robots" content="index, follow">',
                               '<meta name="robots" content="noindex, nofollow">')
         return bp.build_page(raw, ctx) if ctx is not None else raw
@@ -249,13 +262,18 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
 
 def sitemap_urls(bp) -> list[dict]:
     """Public /devotionals/ URLs for sitemap.xml (never the preview)."""
-    src = bp.ROOT / "content" / "devotionals"
-    if not src.exists():
+    if not _listed(bp):
         return []
     today = datetime.now(TZ).date()
+    sealed = bp.ROOT / "content" / "devotionals-sealed"
+    src = bp.ROOT / "content" / "devotionals"
+    if sealed.exists():
+        entries = _sealed_entries(sealed, today) or []
+    elif src.exists():
+        entries = [e for e in (_parse(f) for f in sorted(src.glob("*.md"))) if e and e["date"] <= today]
+    else:
+        return []
     urls = [{"loc": f"{bp.BASE_URL}/devotionals/", "lastmod": today.isoformat()}]
-    for f in sorted(src.glob("*.md")):
-        e = _parse(f)
-        if e and e["date"] <= today:
-            urls.append({"loc": f'{bp.BASE_URL}/devotionals/{e["slug"]}/', "lastmod": e["date"].isoformat()})
+    for e in entries:
+        urls.append({"loc": f'{bp.BASE_URL}/devotionals/{e["slug"]}/', "lastmod": e["date"].isoformat()})
     return urls
