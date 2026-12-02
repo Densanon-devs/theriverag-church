@@ -47,6 +47,7 @@ except ImportError:
 # content from _data" workflow with `No module named 'densanon'`, which is
 # what made site edits appear to "never publish": the push landed but the
 # render that turns _data edits into HTML never ran.)
+ENGINE = True
 try:
     from densanon.core.site_builder import default_blocks  # noqa: F401 — registers core block library
     from densanon.core.site_builder.data_loader import load_site_data
@@ -57,10 +58,13 @@ try:
     # overrides we apply land on top.
     import church_blocks  # noqa: F401
 except ModuleNotFoundError as exc:
+    # Only the daily devotionals are built here (see main): their nightly
+    # reveal runs on this runner, which holds the unlock key.
+    ENGINE = False
+    BuildContext = None  # type: ignore[assignment,misc]
     print(f"[build_pages] rendering engine unavailable ({exc}); "
-          f"pages are built + committed on the publish box, nothing to do here. "
-          f"Skipping.", file=sys.stderr)
-    sys.exit(0)
+          f"pages are built + committed on the publish box. Building only "
+          f"the daily devotionals here.", file=sys.stderr)
 
 
 # Shared with the admin panel: scripts/panel_shared.py is church-ops' own
@@ -68,17 +72,17 @@ except ModuleNotFoundError as exc:
 # It holds the title suffix / default description logic and the section hook
 # (a block's `hook: name` is drawn as the class `sec-name`), so the panel's
 # preview and this build can't disagree.
-from densanon.core.site_builder import renderer as _renderer
 from panel_shared import add_hook as _add_hook, apply_head_defaults as _apply_head_defaults
 
-_engine_render_block = _renderer.render_block
+if ENGINE:
+    from densanon.core.site_builder import renderer as _renderer
 
+    _engine_render_block = _renderer.render_block
 
-def _render_block_with_hook(block, idx, page, data=None, registry=None):
-    return _add_hook(_engine_render_block(block, idx, page, data, registry), block)
+    def _render_block_with_hook(block, idx, page, data=None, registry=None):
+        return _add_hook(_engine_render_block(block, idx, page, data, registry), block)
 
-
-_renderer.render_block = _render_block_with_hook
+    _renderer.render_block = _render_block_with_hook
 
 ROOT = _REPO_ROOT
 BLOG_SRC = ROOT / "content" / "blog"
@@ -462,6 +466,9 @@ def _append_blog_to_sitemap() -> int:
 
 
 def main() -> int:
+    if not ENGINE:
+        _build_devotionals()
+        return 0
     data = load_site_data(ROOT)
     _apply_head_defaults(data)
     if not data:

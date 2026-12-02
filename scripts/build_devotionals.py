@@ -96,6 +96,21 @@ def _sealed_entries(src: Path, as_of: date) -> list[dict] | None:
     return out
 
 
+def _borrowed_includes(bp) -> dict[str, str] | None:
+    """Without the site engine (the GitHub runner), copy the finished header
+    and footer from /blog/index.html, which the church Mac rebuilds with the
+    engine. They're identical on every page (absolute links), so the result
+    matches what the engine would have written."""
+    import re
+    try:
+        page = (bp.ROOT / "blog" / "index.html").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    blocks = dict(re.findall(r'<!--inc:start "([^"]+)"-->(.*?)<!--inc:end "[^"]+"-->', page, re.S))
+    need = {"_includes/header.html", "_includes/footer.html"}
+    return blocks if need <= set(blocks) else None
+
+
 def _listed(bp) -> bool:
     """content/devotionals-launch.yml `listed: true` puts /devotionals/ in the
     sitemap and lets search engines index it. Until then it is reachable only
@@ -149,11 +164,21 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
 
     hidden = preview or not _listed(bp)
 
+    borrowed = None if ctx is not None else _borrowed_includes(bp)
+    if ctx is None and borrowed is None:
+        print(f"  {name}: no engine and no built header/footer to copy; pages left as they are")
+        return 0
+
     def bake(raw: str) -> str:
         if hidden:
             raw = raw.replace('<meta name="robots" content="index, follow">',
                               '<meta name="robots" content="noindex, nofollow">')
-        return bp.build_page(raw, ctx) if ctx is not None else raw
+        if ctx is not None:
+            return bp.build_page(raw, ctx)
+        for inc, block in borrowed.items():
+            tag = f'<!--#include file="{inc}" -->'
+            raw = raw.replace(tag, f'{tag}\n<!--inc:start "{inc}"-->{block}<!--inc:end "{inc}"-->')
+        return raw
 
     written = 0
 
