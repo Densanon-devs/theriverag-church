@@ -12,23 +12,34 @@
         <button type="button" data-filter="adults">Adults</button>
         <button type="button" data-filter="kids">Kids &amp; Family</button>
       </div>
+      <div class="devo-filter devo-filter--months" role="group" aria-label="Show month">
+        <button type="button" class="is-active" data-month="all">All months</button>{{month_pills}}
+      </div>
 {{archive}}
     </section>
   </main>
   <script>
   (function () {
-    var btns = document.querySelectorAll('.devo-filter button');
-    btns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var f = b.getAttribute('data-filter');
-        btns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
-        document.querySelectorAll('.devo-row').forEach(function (r) {
-          r.hidden = f !== 'all' && r.getAttribute('data-track') !== f;
-        });
-        document.querySelectorAll('.devo-month').forEach(function (m) {
-          m.hidden = !m.querySelector('.devo-row:not([hidden])');
+    var track = 'all', month = 'all';
+    function apply() {
+      document.querySelectorAll('.devo-row').forEach(function (r) {
+        r.hidden = track !== 'all' && r.getAttribute('data-track') !== track;
+      });
+      document.querySelectorAll('.devo-month').forEach(function (m) {
+        m.hidden = (month !== 'all' && m.getAttribute('data-month') !== month) ||
+                   !m.querySelector('.devo-row:not([hidden])');
+      });
+    }
+    function wire(sel, attr, set) {
+      var btns = document.querySelectorAll(sel + ' button');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          btns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          set(b.getAttribute(attr)); apply();
         });
       });
-    });
+    }
+    wire('.devo-filter:not(.devo-filter--months)', 'data-filter', function (v) { track = v; });
+    wire('.devo-filter--months', 'data-month', function (v) { month = v; });
   })();
   </script>

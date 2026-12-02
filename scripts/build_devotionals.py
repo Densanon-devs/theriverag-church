@@ -7,6 +7,15 @@ to today, so this builder never sees a future entry. It renders:
   /devotionals/index.html          today's devotional + the archive by month
   /devotionals/<slug>/index.html   one page per devotional
 
+Sealed mode (the live page): church-ops pre-builds EVERY devotional, past
+and future, and commits each one encrypted to content/devotionals-sealed/
+<date>-<track>.devo (Fernet, key in the DEVOTIONALS_KEY secret). The repo is
+public, so nothing future is readable there. This builder decrypts only the
+entries dated today or earlier, so a scheduled GitHub Actions run just after
+midnight Pacific reveals each new day with no help from the church Mac.
+Without the key (e.g. a local build) the devotionals step is skipped and the
+existing pages are left exactly as they are.
+
 A second, unlinked copy can be built from content/devotionals-preview/ into
 /devotionals-preview/ (noindex, kept out of the sitemap) for checking the
 look before launch. Its _preview.yml may set `as_of: YYYY-MM-DD`.
@@ -17,6 +26,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -30,7 +40,10 @@ _DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Su
 
 
 def _parse(md: Path) -> dict | None:
-    raw = md.read_text(encoding="utf-8")
+    return _parse_text(md.read_text(encoding="utf-8"))
+
+
+def _parse_text(raw: str) -> dict | None:
     if not raw.startswith("---"):
         return None
     try:
@@ -53,6 +66,36 @@ def _parse(md: Path) -> dict | None:
     }
 
 
+def _sealed_entries(src: Path, as_of: date) -> list[dict] | None:
+    """Decrypt the sealed entries dated <= as_of. None = can't (no key or
+    no library), meaning: leave the pages alone."""
+    key = os.environ.get("DEVOTIONALS_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        from cryptography.fernet import Fernet
+    except ImportError:
+        return None
+    f = Fernet(key.encode())
+    out = []
+    for p in sorted(src.glob("*.devo")):
+        try:
+            day = date.fromisoformat(p.name[:10])
+        except ValueError:
+            continue
+        if day > as_of:
+            continue                      # future: never decrypted
+        try:
+            text = f.decrypt(p.read_bytes().strip()).decode("utf-8")
+        except Exception:
+            print(f"  devotionals: could not unlock {p.name}; skipped")
+            continue
+        e = _parse_text(text)
+        if e:
+            out.append(e)
+    return out
+
+
 def _human(d: date) -> str:
     return f"{_DAYS[d.weekday()]}, {d:%B} {d.day}, {d.year}"
 
@@ -65,8 +108,10 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
     """bp is the build_pages module (for ROOT, templates, shell, bake)."""
     name = "devotionals-preview" if preview else "devotionals"
     src = bp.ROOT / "content" / name
+    sealed = bp.ROOT / "content" / "devotionals-sealed"
     out = bp.ROOT / name
-    if not src.exists():
+    use_sealed = not preview and sealed.exists()
+    if not src.exists() and not use_sealed:
         return 0
 
     as_of = datetime.now(TZ).date()
@@ -79,7 +124,14 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
         except Exception:
             pass
 
-    entries = [e for e in (_parse(f) for f in sorted(src.glob("*.md"))) if e]
+    if use_sealed:
+        got = _sealed_entries(sealed, as_of)
+        if got is None:
+            print("  devotionals: no DEVOTIONALS_KEY here; pages left as they are")
+            return 0
+        entries = got
+    else:
+        entries = [e for e in (_parse(f) for f in sorted(src.glob("*.md"))) if e]
     # Belt and braces: never show a future day even if a file slipped through.
     entries = [e for e in entries if e["date"] <= as_of]
     entries.sort(key=lambda e: (e["date"], e["track"]), reverse=True)
@@ -105,9 +157,10 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
         prev_e = chrono[i - 1] if i > 0 else None
         next_e = chrono[i + 1] if i + 1 < len(chrono) else None
         nav = '<nav class="devo-nav">'
-        nav += (f'<a class="devo-nav__prev" href="../{prev_e["slug"]}/">&larr; {_ESC(prev_e["title"])}</a>'
+        nav += (f'<a class="devo-nav__prev" href="../{prev_e["slug"]}/"><small>&larr; Previous</small>{_ESC(prev_e["title"])}</a>'
                 if prev_e else '<span></span>')
-        nav += (f'<a class="devo-nav__next" href="../{next_e["slug"]}/">{_ESC(next_e["title"])} &rarr;</a>'
+        nav += '<a class="devo-nav__all" href="../">All devotionals</a>'
+        nav += (f'<a class="devo-nav__next" href="../{next_e["slug"]}/"><small>Next &rarr;</small>{_ESC(next_e["title"])}</a>'
                 if next_e else '<span></span>')
         nav += "</nav>"
         body = bp._fill(
@@ -149,6 +202,7 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
                     'Monday, January 4, 2027. Check back then!</p></div>')
 
     groups: list[str] = []
+    months: list[tuple[str, str]] = []
     month_key = None
     rows: list[str] = []
     for e in entries:
@@ -156,7 +210,8 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
         if k != month_key:
             if rows:
                 groups.append("".join(rows) + "</ol></section>")
-            month_key, rows = k, [f'<section class="devo-month"><h2>{e["date"]:%B %Y}</h2><ol class="devo-list">']
+            month_key, rows = k, [f'<section class="devo-month" data-month="{e["date"]:%Y-%m}"><h2>{e["date"]:%B %Y}</h2><ol class="devo-list">']
+            months.append((f'{e["date"]:%Y-%m}', f'{e["date"]:%B %Y}'))
         rows.append(
             f'<li class="devo-row" data-track="{e["track"]}">'
             f'<a href="{e["slug"]}/"><span class="devo-row__date">{e["date"]:%a %b} {e["date"].day}</span>'
@@ -165,7 +220,8 @@ def build(bp, ctx=None, *, preview: bool = False) -> int:
     if rows:
         groups.append("".join(rows) + "</ol></section>")
 
-    body = bp._fill(bp._load_template("devo-index"), featured=featured,
+    month_pills = "".join(f'<button type="button" data-month="{k}">{_ESC(v)}</button>' for k, v in months)
+    body = bp._fill(bp._load_template("devo-index"), featured=featured, month_pills=month_pills,
                     archive="\n".join(groups) or '<p class="blog-empty">Past devotionals will appear here.</p>')
     page = bp._blog_page_shell(
         "../", title="Daily Devotionals | The River Church",

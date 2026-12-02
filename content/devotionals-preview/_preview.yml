@@ -1,3 +1,3 @@
 # Unlinked preview of the daily devotionals page (/devotionals-preview/).
-# Built as if today were this date, so January 2027 shows in full.
-as_of: 2027-01-29
+# Built as if today were this date (January + half of February 2027).
+as_of: 2027-02-12
