@@ -1,0 +1,34 @@
+  <main class="blog-page devo-page">
+    <section class="blog-hero container">
+      <h1>Daily Devotionals</h1>
+      <p class="blog-lead">A few quiet minutes with God&rsquo;s Word. Devotionals for adults every Monday, Wednesday and Friday, and for kids and families every Tuesday and Thursday.</p>
+    </section>
+    <section class="container">
+{{featured}}
+    </section>
+    <section class="devo-archive container">
+      <div class="devo-filter" role="group" aria-label="Show devotionals for">
+        <button type="button" class="is-active" data-filter="all">All</button>
+        <button type="button" data-filter="adults">Adults</button>
+        <button type="button" data-filter="kids">Kids &amp; Family</button>
+      </div>
+{{archive}}
+    </section>
+  </main>
+  <script>
+  (function () {
+    var btns = document.querySelectorAll('.devo-filter button');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-filter');
+        btns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        document.querySelectorAll('.devo-row').forEach(function (r) {
+          r.hidden = f !== 'all' && r.getAttribute('data-track') !== f;
+        });
+        document.querySelectorAll('.devo-month').forEach(function (m) {
+          m.hidden = !m.querySelector('.devo-row:not([hidden])');
+        });
+      });
+    });
+  })();
+  </script>

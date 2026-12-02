@@ -387,6 +387,20 @@ def build_blog(ctx: "BuildContext | None" = None) -> int:
     return written
 
 
+def _build_devotionals(ctx: "BuildContext | None" = None) -> None:
+    """Daily devotionals (scripts/build_devotionals.py): the public
+    /devotionals/ pages, plus the unlinked /devotionals-preview/ copy when
+    content/devotionals-preview/ exists. A failure here is reported but never
+    stops the rest of the site from building."""
+    try:
+        import build_devotionals as _devos
+        me = sys.modules[__name__]
+        _devos.build(me, ctx)
+        _devos.build(me, ctx, preview=True)
+    except Exception as e:
+        print(f"  devotionals: skipped ({e})")
+
+
 # ─── main ──────────────────────────────────────────────────────────────
 
 
@@ -418,6 +432,11 @@ def _append_blog_to_sitemap() -> int:
             "loc": f"{BASE_URL}/blog/{p['slug']}/",
             "lastmod": p["date_iso"] or today,
         })
+    try:
+        import build_devotionals as _devos
+        blog_urls += _devos.sitemap_urls(sys.modules[__name__])
+    except Exception as e:  # never let devotionals break the sitemap
+        print(f"  sitemap: devotionals skipped ({e})")
 
     # Parse, deduplicate, append.
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
@@ -448,6 +467,7 @@ def main() -> int:
     if not data:
         print("No _data/*.yml files found; skipped substitution.")
         build_blog()
+        _build_devotionals()
         return 0
 
     print(f"Loaded data from {len(data)} file(s): {sorted(data.keys())}")
@@ -456,6 +476,7 @@ def main() -> int:
     # into each blog page, keeping the subsequent build_site() a no-op on
     # repeat runs.
     build_blog(ctx)
+    _build_devotionals(ctx)
     result = build_site(ctx)
     if result.nav_refreshed:
         print("  _includes/header.html: nav refreshed from pages/")

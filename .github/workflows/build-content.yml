@@ -6,6 +6,11 @@ on:
     paths:
       - '_data/**'
       - 'content/blog/**'
+      - 'content/devotionals/**'
+      - 'content/devotionals-preview/**'
+      - 'css/devotionals.css'
+      - 'scripts/build_devotionals.py'
+      - '_templates/**'
       - 'css/blog.css'
       - 'scripts/build_pages.py'
   workflow_dispatch:
