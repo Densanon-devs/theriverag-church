@@ -1,13 +1,5 @@
-fetched_at: '2026-12-05T14:00:06.079968+00:00'
+fetched_at: '2026-12-06T14:00:07.432600+00:00'
 events:
-- date_iso: '2026-12-05'
-  month: DEC
-  day: '05'
-  title: Ladies' Winter Brunch
-  when_text: Sat 9am
-  location: ''
-  url: https://theriverag.church/calendar
-  rsvp_label: Details
 - date_iso: '2026-12-09'
   month: DEC
   day: 09
@@ -22,5 +14,13 @@ events:
   title: Worship Circle / Practice
   when_text: Thu 5:30pm
   location: The River Church  - 8076 W Prairie Ave, Post Falls , ID 83854
+  url: https://theriverag.church/calendar
+  rsvp_label: Details
+- date_iso: '2026-12-11'
+  month: DEC
+  day: '11'
+  title: Mom's on Mission - Mom's Group
+  when_text: Fri 8:30am
+  location: ''
   url: https://theriverag.church/calendar
   rsvp_label: Details
