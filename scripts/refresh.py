@@ -15,8 +15,9 @@ Run via GitHub Actions on a daily cron, or locally before pushing.
 import json
 import re
 import sys
+import time
 from pathlib import Path
-from urllib import request
+from urllib import error, request
 
 CHANNEL_ID = "UC9waM1-e8dY3yNQH5-6pAvw"
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,10 +25,22 @@ OUT_DIR = ROOT / "site" / "data"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def fetch(url: str) -> str:
+def fetch(url: str, attempts: int = 4) -> str:
+    # YouTube's RSS feed returns brief 5xx errors now and then (Dec 2026: three
+    # failed nightly runs on a 503); wait and retry before failing the refresh.
     req = request.Request(url, headers={"User-Agent": "Mozilla/5.0 (theriverag-church refresh)"})
-    with request.urlopen(req, timeout=30) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    for i in range(attempts):
+        try:
+            with request.urlopen(req, timeout=30) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except (error.HTTPError, error.URLError, TimeoutError) as exc:
+            code = getattr(exc, "code", None)
+            if i == attempts - 1 or (code is not None and code < 500 and code != 429):
+                raise
+            wait = 20 * (i + 1)
+            print(f"fetch {url}: {exc}; retrying in {wait}s", file=sys.stderr)
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
 
 
 def refresh_sermons() -> int:
