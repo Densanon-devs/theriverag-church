@@ -1,13 +1,5 @@
-fetched_at: '2026-12-17T14:00:05.038010+00:00'
+fetched_at: '2026-12-18T14:00:04.673578+00:00'
 events:
-- date_iso: '2026-12-17'
-  month: DEC
-  day: '17'
-  title: Worship Circle / Practice
-  when_text: Thu 5:30pm
-  location: The River Church  - 8076 W Prairie Ave, Post Falls , ID 83854
-  url: https://theriverag.church/calendar
-  rsvp_label: Details
 - date_iso: '2026-12-18'
   month: DEC
   day: '18'
@@ -22,5 +14,13 @@ events:
   title: Family Movie Night
   when_text: Fri 6pm
   location: ''
+  url: https://theriverag.church/calendar
+  rsvp_label: Details
+- date_iso: '2026-12-22'
+  month: DEC
+  day: '22'
+  title: 'River Builders: All Staff Meeting'
+  when_text: Tue 5:30pm
+  location: The River Church - 8076 W Prairie Ave, Post Falls, ID 83854
   url: https://theriverag.church/calendar
   rsvp_label: Details
