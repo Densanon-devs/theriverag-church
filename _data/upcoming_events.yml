@@ -1,13 +1,5 @@
-fetched_at: '2026-12-24T14:06:19.439433+00:00'
+fetched_at: '2026-12-25T14:00:05.455678+00:00'
 events:
-- date_iso: '2026-12-24'
-  month: DEC
-  day: '24'
-  title: Christmas Eve - Candlelight Service
-  when_text: Thu 4pm
-  location: ''
-  url: https://theriverag.church/calendar
-  rsvp_label: Details
 - date_iso: '2026-12-25'
   month: DEC
   day: '25'
@@ -21,6 +13,14 @@ events:
   day: '30'
   title: Dinner by The River
   when_text: Wed 4pm
+  location: The River Church  - 8076 W Prairie Ave, Post Falls , ID 83854
+  url: https://theriverag.church/calendar
+  rsvp_label: Details
+- date_iso: '2026-12-31'
+  month: DEC
+  day: '31'
+  title: Worship Circle / Practice
+  when_text: Thu 5:30pm
   location: The River Church  - 8076 W Prairie Ave, Post Falls , ID 83854
   url: https://theriverag.church/calendar
   rsvp_label: Details
