@@ -50,6 +50,7 @@ blocks:
   - In the Word, Jesus speaking to you
   - In the Spirit, Jesus leading you.
 - type: gallery_strip
+  layout: carousel
   wave_bottom: true
   photos:
   - src: /site/images/hero.jpg
@@ -66,6 +67,7 @@ blocks:
   - No matter what your past looks like we believe you will find
   - A place where you belong at The River Church!
 - type: gallery_strip
+  layout: carousel
   lightbox: true
   photos:
   - src: /site/images/gallery-04.jpg

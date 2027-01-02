@@ -1,0 +1,128 @@
+/* Home page photo carousels (Jordan, 2027-01-02).
+   Enhances the engine's `gallery_strip` with `layout: carousel`: one photo
+   at a time, shown WHOLE (object-fit: contain) over a blurred copy of itself,
+   so tall and wide photos both fit without odd crops. js/carousel.js adds
+   the arrows, dots, swipe and auto-advance. Selectors carry three classes so
+   they win over the engine's inline gallery/lightbox CSS, which loads later. */
+
+.rc-carousel {
+    position: relative;
+    background: var(--color-bg-dark, #0b0b0c);
+    --rc-h: clamp(260px, 56vw, 560px);
+}
+
+.gallery-strip.gallery-layout-carousel.rc-track,
+div.gallery-strip.gallery-layout-carousel {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    background: var(--color-bg-dark, #0b0b0c);
+    padding: 0;
+}
+.gallery-strip.gallery-layout-carousel::-webkit-scrollbar { display: none; }
+
+.gallery-strip.gallery-layout-carousel > .gallery-item {
+    flex: 0 0 100%;
+    width: 100%;
+    height: var(--rc-h, clamp(260px, 56vw, 560px));
+    aspect-ratio: auto;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+}
+
+/* Blurred fill behind the photo (set by js/carousel.js as --rc-bg). */
+.gallery-strip.gallery-layout-carousel > .gallery-item::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    background: var(--rc-bg, none) center / cover no-repeat;
+    filter: blur(28px) brightness(0.55) saturate(1.1);
+    transform: scale(1.1);
+}
+
+.gallery-strip.gallery-layout-carousel > .gallery-item img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    transform: none;
+    transition: none;
+}
+.gallery-strip.gallery-layout-carousel > .gallery-item:hover img { transform: none; }
+
+/* Arrows */
+.rc-carousel__btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(11, 11, 12, 0.45);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.rc-carousel__btn:hover,
+.rc-carousel__btn:focus-visible {
+    background: rgba(11, 11, 12, 0.7);
+    border-color: var(--color-accent, #cfa861);
+    outline: none;
+}
+.rc-carousel__btn--prev { left: 16px; }
+.rc-carousel__btn--next { right: 16px; }
+
+/* Dots */
+.rc-carousel__dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+.rc-carousel.wave-bottom .rc-carousel__dots { bottom: calc(var(--wave-h, 48px) + 8px); }
+.rc-carousel__dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.rc-carousel__dot[aria-current="true"] {
+    background: var(--color-accent, #cfa861);
+    border-color: var(--color-accent, #cfa861);
+    transform: scale(1.15);
+}
+
+@media (max-width: 600px) {
+    .rc-carousel__btn { width: 38px; height: 38px; font-size: 22px; }
+    .rc-carousel__btn--prev { left: 8px; }
+    .rc-carousel__btn--next { right: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-strip.gallery-layout-carousel { scroll-behavior: auto; }
+}
