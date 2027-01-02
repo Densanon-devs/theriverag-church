@@ -117,9 +117,19 @@ def _listed(bp) -> bool:
     by its address (Jordan, 2026-12-02: don't link it anywhere yet)."""
     f = bp.ROOT / "content" / "devotionals-launch.yml"
     try:
-        return bool((yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("listed"))
+        v = (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("listed")
     except Exception:
         return False
+    # A date means "listed from that day on" (Jordan, 2027-01-02: open it to
+    # search on Monday Jan 4, with the first devotional and the home banner).
+    if isinstance(v, str):
+        try:
+            v = date.fromisoformat(v.strip())
+        except ValueError:
+            return v.strip().lower() in ("true", "yes", "on")
+    if isinstance(v, date):
+        return datetime.now(TZ).date() >= v
+    return bool(v)
 
 
 def _human(d: date) -> str:

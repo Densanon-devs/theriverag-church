@@ -1,4 +1,6 @@
 # Daily devotionals launch switch.
-# listed: false  -> /devotionals/ works by its address only (not in sitemap, noindex)
-# listed: true   -> in the sitemap and open to search engines
-listed: false
+# listed: false       -> /devotionals/ works by its address only (not in sitemap, noindex)
+# listed: true        -> in the sitemap and open to search engines
+# listed: YYYY-MM-DD  -> like false until that day (Pacific), then like true
+# Jordan 2027-01-02: open to search on Monday Jan 4, with the first devotional.
+listed: 2027-01-04

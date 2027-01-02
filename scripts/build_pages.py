@@ -479,6 +479,11 @@ def main() -> int:
     if not ENGINE:
         _build_devotionals()
         _devotional_banner()
+        # Only adds URLs that are missing (e.g. each newly revealed
+        # devotional once the page is listed); never rewrites the rest.
+        n = _append_blog_to_sitemap()
+        if n:
+            print(f"  sitemap.xml: +{n} URL(s)")
         return 0
     data = load_site_data(ROOT)
     _apply_head_defaults(data)
