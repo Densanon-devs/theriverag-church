@@ -1,13 +1,5 @@
-fetched_at: '2027-01-01T14:00:05.650460+00:00'
+fetched_at: '2027-01-02T14:00:05.820703+00:00'
 events:
-- date_iso: '2027-01-01'
-  month: JAN
-  day: '01'
-  title: Mom's on Mission - Mom's Group
-  when_text: Fri 8:30am
-  location: ''
-  url: https://theriverag.church/calendar
-  rsvp_label: Details
 - date_iso: '2027-01-03'
   month: JAN
   day: '03'
@@ -22,5 +14,13 @@ events:
   title: 'River Builders: All Staff Meeting'
   when_text: Tue 5:30pm
   location: The River Church - 8076 W Prairie Ave, Post Falls, ID 83854
+  url: https://theriverag.church/calendar
+  rsvp_label: Details
+- date_iso: '2027-01-06'
+  month: JAN
+  day: '06'
+  title: Dinner by The River
+  when_text: Wed 4pm
+  location: The River Church  - 8076 W Prairie Ave, Post Falls , ID 83854
   url: https://theriverag.church/calendar
   rsvp_label: Details
