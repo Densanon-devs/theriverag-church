@@ -405,6 +405,16 @@ def _build_devotionals(ctx: "BuildContext | None" = None) -> None:
         print(f"  devotionals: skipped ({e})")
 
 
+def _devotional_banner() -> None:
+    """Home-page banner for the latest revealed devotional (none until the
+    first one is out). Never stops the build."""
+    try:
+        import build_devotionals as _devos
+        _devos.home_banner(sys.modules[__name__])
+    except Exception as e:
+        print(f"  home banner: skipped ({e})")
+
+
 # ─── main ──────────────────────────────────────────────────────────────
 
 
@@ -468,6 +478,7 @@ def _append_blog_to_sitemap() -> int:
 def main() -> int:
     if not ENGINE:
         _build_devotionals()
+        _devotional_banner()
         return 0
     data = load_site_data(ROOT)
     _apply_head_defaults(data)
@@ -494,6 +505,7 @@ def main() -> int:
     n = _append_blog_to_sitemap()
     if n:
         print(f"  sitemap.xml: +{n} blog URL(s)")
+    _devotional_banner()   # after build_site, which rewrites index.html
     return 0
 
 

@@ -302,3 +302,80 @@ def sitemap_urls(bp) -> list[dict]:
     for e in entries:
         urls.append({"loc": f'{bp.BASE_URL}/devotionals/{e["slug"]}/', "lastmod": e["date"].isoformat()})
     return urls
+
+
+# ─── home page banner ─────────────────────────────────────────────────────
+# Jordan, 2027-01-02: a banner at the top of the home page pointing to the
+# latest devotional, live from the first reveal (Mon Jan 4, 12:05am). It is
+# driven by the PUBLISHED /devotionals/ pages, so it needs no key, shows up
+# only once a day has actually been revealed, and every build (the nightly
+# reveal on GitHub, any build on the church Mac) keeps it current.
+
+_BANNER_START = "<!--devo-banner:start-->"
+_BANNER_END = "<!--devo-banner:end-->"
+_HEADER_END = '<!--inc:end "_includes/header.html"-->'
+
+_BANNER_CSS = """<style>
+.devo-banner{background:var(--color-bg-accent,#3b4f4c);color:var(--color-text-light,#f5f2ec);border-bottom:1px solid rgba(0,0,0,.08)}
+.devo-banner a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem .75rem;max-width:1100px;margin:0 auto;padding:.7rem 16px;color:inherit;text-decoration:none;text-align:center;line-height:1.35}
+.devo-banner__label{font-family:var(--font-display,inherit);text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;color:var(--color-accent,#cfa861);font-weight:600}
+.devo-banner__title{font-weight:600}
+.devo-banner__cta{white-space:nowrap;border-bottom:1px solid currentColor;font-size:.92rem}
+.devo-banner a:hover .devo-banner__cta,.devo-banner a:focus-visible .devo-banner__cta{color:var(--color-accent,#cfa861)}
+</style>"""
+
+
+def _latest_published(pages_dir: Path) -> dict | None:
+    import re
+    best = None
+    for d in pages_dir.iterdir() if pages_dir.is_dir() else []:
+        m = re.match(r"(\d{4}-\d{2}-\d{2})-", d.name)
+        if m and (d / "index.html").is_file() and (best is None or d.name > best.name):
+            best = d
+    if best is None:
+        return None
+    page = (best / "index.html").read_text(encoding="utf-8")
+    title = re.search(r"<h1>(.*?)</h1>", page, re.S)
+    track = re.search(r'devo-pill--(\w+)', page)
+    return {"slug": best.name, "date": date.fromisoformat(best.name[:10]),
+            "title": title.group(1).strip() if title else "",
+            "track": track.group(1) if track else ""}
+
+
+def home_banner(bp, pages: str = "devotionals", home: Path | None = None) -> bool:
+    """Put (or refresh, or remove) the latest-devotional banner in the home
+    page. Returns True if index.html changed."""
+    home = home or bp.ROOT / "index.html"
+    try:
+        text = home.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    latest = _latest_published(bp.ROOT / pages)
+    today = datetime.now(TZ).date()
+    block = ""
+    if latest and latest["date"] <= today and latest["title"]:
+        when = ("Today&rsquo;s Devotional" if latest["date"] == today
+                else f'{_DAYS[latest["date"].weekday()]}&rsquo;s Devotional')
+        who = TRACK_LABEL.get(latest["track"])
+        label = f"{when} &middot; {who}" if who else when
+        block = (f'{_BANNER_START}\n{_BANNER_CSS}\n'
+                 f'<div class="devo-banner"><a href="/{pages}/{latest["slug"]}/">'
+                 f'<span class="devo-banner__label">{label}</span>'
+                 f'<span class="devo-banner__title">{latest["title"]}</span>'
+                 f'<span class="devo-banner__cta">Read it &rarr;</span></a></div>\n{_BANNER_END}')
+    s, e = text.find(_BANNER_START), text.find(_BANNER_END)
+    if s != -1 and e != -1:
+        e += len(_BANNER_END)
+        if block:
+            new = text[:s] + block + text[e:]
+        else:   # no devotional (any more): remove the block and the newline we added
+            new = text[:s - 1 if s and text[s - 1] == "\n" else s] + text[e:]
+    elif block and _HEADER_END in text:
+        new = text.replace(_HEADER_END, f"{_HEADER_END}\n{block}", 1)
+    else:
+        new = text
+    if new != text:
+        home.write_text(new, encoding="utf-8")
+        print(f"  home banner: {'-> ' + latest['slug'] if block else 'removed'}")
+        return True
+    return False
